@@ -1,0 +1,29 @@
+{
+  "python": "3.13.5",
+  "python_supported": true,
+  "tkinter": true,
+  "packages": {
+    "cryptography": "46.0.4",
+    "PyMuPDF": "1.26.7",
+    "python-docx": "1.2.0",
+    "Pillow": "12.3.0",
+    "pytesseract": "0.3.13",
+    "reportlab": "4.4.9",
+    "playwright": "1.57.0",
+    "pyinstaller": null
+  },
+  "tools": {
+    "tesseract": true,
+    "flutter": false,
+    "dart": false,
+    "chromium": true,
+    "java": true,
+    "adb": false,
+    "gradle": false,
+    "git": true,
+    "gh": false,
+    "ollama": false,
+    "pip-audit": false,
+    "ISCC": false
+  }
+}

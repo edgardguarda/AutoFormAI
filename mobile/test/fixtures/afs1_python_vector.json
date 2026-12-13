@@ -1,0 +1,25 @@
+{
+  "password": "senha ficticia vetor 123",
+  "packet": {
+    "version": 1,
+    "base": "4b499d6a4f0c87aab980fd72c0cc330c31d5f76af615b0aa0ff113d01778b48b",
+    "profile": {
+      "schema": 1,
+      "facts": {
+        "nome_completo": {
+          "value": "Pessoa Exemplo",
+          "confirmed": true,
+          "source": "Perfil confirmado no PC"
+        }
+      },
+      "records": {
+        "experiencias": [],
+        "formacao": [],
+        "certificados": []
+      },
+      "history": []
+    },
+    "pairing": "2bc7f0298a183b489b89e3f251e0270e7569d7a46970c8af041fd5f3c58c7f69"
+  },
+  "encoded": "QUZTMW9xvilHMWkFKI5Y5d4xwqhDMhZb22/JF5W8M6OW+6YqaL+dnn/aBpT+o7FvJjN23L19YYx0v/u9HwgebqITDbZchX6HW3T38JpEMhlHAmHUp73IBbDZJ+E8HtDkPm7kC2ImYdHp7dG6Ir52zrQgT3nP6UJBcIm2sqBJHvdfvLav7NeXKWvVNaIHLXUcOGBSml4lnrw1RfTxT2AzO9oKw8fdJ4MnHJykHv0s4f/d/2f4OMOMHpNdVNsYQ3FpWmF4rm0QOAiFnnpJnMqtbjjduBGK2H0zdG10wEMWPY1ZvO+00xheb51qi7IrsmdzZ+wiZ32ruVGHSu2AxK042vLeoa0+/ryuWdoaS6uO9iu/SowVKusR76JHrhvLo1URQjbmWvOvSv0ED+uIeuYlTUGOkY97ru0Cga8rjt5Dj73nQ9/BSVe4H2eRf6r5SANj9mO+1Vk3pf0lQNjtTlz7eAacYWOy2b77Qvskuwpqvpt7spInzN/EllJRv4+sV65TQ0wvyBbRTjQsUWHDgF9xLekYvSGCIdCVgWCjPhzjB63OoT/G22KWVUgh1BkmHxFksGzzgzjf/7U="
+}

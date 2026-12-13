@@ -1,0 +1,1 @@
+Smoke GUI: OK (17 abas, navegacao, indicador, backup, recuperacao, painel de qualidade, bloqueio e fechamento de janelas)

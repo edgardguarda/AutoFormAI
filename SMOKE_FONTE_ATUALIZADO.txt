@@ -1,0 +1,1 @@
+Smoke desktop_entry.py --smoke (fonte Linux): exit=0

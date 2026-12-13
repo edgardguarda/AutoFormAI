@@ -1,0 +1,32 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "fixture_bytes": 43654,
+  "chunks": 1000,
+  "open": {
+    "n": 10,
+    "median_ms": 95.86,
+    "max_ms": 114.99
+  },
+  "save": {
+    "n": 10,
+    "median_ms": 103.95,
+    "max_ms": 130.7
+  },
+  "backup_restore_verify": {
+    "n": 5,
+    "median_ms": 288.31,
+    "max_ms": 339.05
+  },
+  "index": {
+    "n": 5,
+    "median_ms": 14.01,
+    "max_ms": 58.7
+  },
+  "search": {
+    "n": 20,
+    "median_ms": 2.53,
+    "max_ms": 4.16
+  },
+  "index_search_python_peak_bytes": 773610
+}

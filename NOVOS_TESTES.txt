@@ -1,0 +1,26 @@
+test_autocomplete_protected (test_contextual_upgrade.ComplexLocal.test_autocomplete_protected) ... ok
+test_frame_authorization_changed (test_contextual_upgrade.ComplexLocal.test_frame_authorization_changed) ... ok
+test_new_integrated_fixture (test_contextual_upgrade.ComplexLocal.test_new_integrated_fixture) ... ok
+test_sandboxed_srcdoc (test_contextual_upgrade.ComplexLocal.test_sandboxed_srcdoc) ... ok
+test_shadow_aria (test_contextual_upgrade.ComplexLocal.test_shadow_aria) ... ok
+test_block_old_memory_for_employer_city (test_contextual_upgrade.ContextualUpgrade.test_block_old_memory_for_employer_city) ... ok
+test_browser_override (test_contextual_upgrade.ContextualUpgrade.test_browser_override) ... ok
+test_company_contact_and_legacy_simulator (test_contextual_upgrade.ContextualUpgrade.test_company_contact_and_legacy_simulator) ... ok
+test_docx_order (test_contextual_upgrade.ContextualUpgrade.test_docx_order) ... ok
+test_english_third_party (test_contextual_upgrade.ContextualUpgrade.test_english_third_party) ... ok
+test_evidence_integrity (test_contextual_upgrade.ContextualUpgrade.test_evidence_integrity) ... ok
+test_image_budget_counts_upscale (test_contextual_upgrade.ContextualUpgrade.test_image_budget_counts_upscale) ... ok
+test_ipv6_origin (test_contextual_upgrade.ContextualUpgrade.test_ipv6_origin) ... ok
+test_pair_revoke (test_contextual_upgrade.ContextualUpgrade.test_pair_revoke) ... ok
+test_productivity_revocation_counts (test_contextual_upgrade.ContextualUpgrade.test_productivity_revocation_counts) ... ok
+test_professional_term_refs (test_contextual_upgrade.ContextualUpgrade.test_professional_term_refs) ... ok
+test_protected_no_learn_or_remote (test_contextual_upgrade.ContextualUpgrade.test_protected_no_learn_or_remote) ... ok
+test_python_vector (test_contextual_upgrade.ContextualUpgrade.test_python_vector) ... ok
+test_related_jobs_and_status (test_contextual_upgrade.ContextualUpgrade.test_related_jobs_and_status) ... ok
+test_stale_document_review (test_contextual_upgrade.ContextualUpgrade.test_stale_document_review) ... ok
+test_work_preferences_alias (test_contextual_upgrade.ContextualUpgrade.test_work_preferences_alias) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 4.832s
+
+OK

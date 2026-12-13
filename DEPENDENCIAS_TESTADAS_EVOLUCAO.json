@@ -1,0 +1,77 @@
+{
+  "cryptography": {
+    "expected": "46.0.4",
+    "installed": "46.0.4",
+    "ok": true
+  },
+  "PyMuPDF": {
+    "expected": "1.26.7",
+    "installed": "1.26.7",
+    "ok": true
+  },
+  "python-docx": {
+    "expected": "1.2.0",
+    "installed": "1.2.0",
+    "ok": true
+  },
+  "Pillow": {
+    "expected": "12.3.0",
+    "installed": "12.3.0",
+    "ok": true
+  },
+  "pytesseract": {
+    "expected": "0.3.13",
+    "installed": "0.3.13",
+    "ok": true
+  },
+  "reportlab": {
+    "expected": "4.4.9",
+    "installed": "4.4.9",
+    "ok": true
+  },
+  "playwright": {
+    "expected": "1.57.0",
+    "installed": "1.57.0",
+    "ok": true
+  },
+  "cffi": {
+    "expected": "2.0.0",
+    "installed": "2.0.0",
+    "ok": true
+  },
+  "pycparser": {
+    "expected": "3.0",
+    "installed": "3.0",
+    "ok": true
+  },
+  "lxml": {
+    "expected": "6.1.1",
+    "installed": "6.1.1",
+    "ok": true
+  },
+  "typing-extensions": {
+    "expected": "4.16.0",
+    "installed": "4.16.0",
+    "ok": true
+  },
+  "packaging": {
+    "expected": "25.0",
+    "installed": "25.0",
+    "ok": true
+  },
+  "charset-normalizer": {
+    "expected": "3.4.7",
+    "installed": "3.4.7",
+    "ok": true
+  },
+  "pyee": {
+    "expected": "13.0.1",
+    "installed": "13.0.1",
+    "ok": true
+  },
+  "greenlet": {
+    "expected": "3.5.1",
+    "installed": "3.5.1",
+    "ok": true
+  }
+}

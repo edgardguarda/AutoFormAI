@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste contextual local</title><body>
+<h1>Formulário fictício: estruturas complexas</h1>
+<p>Nenhum envio; apenas dados fictícios.</p>
+<div id="personal" aria-label="Dados pessoais"></div>
+<script>document.getElementById('personal').attachShadow({mode:'open'}).innerHTML='<span id="name-label">Nome completo</span><input aria-labelledby="name-label">';</script>
+<iframe id="contact" title="Contato de teste" data-autoform-test sandbox srcdoc="<form><label>E-mail <input type='email'></label></form>"></iframe>
+<fieldset><legend>Local de trabalho</legend><label>Cidade <input></label></fieldset>
+<label>Contato de emergência <input type="tel"></label>
+<label>Código de verificação <input autocomplete="one-time-code"></label>
+</body></html>

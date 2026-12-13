@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "AutoForm AI — Assistência local",
+  "version": "1.26.0",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "description": "Inspeciona campos do exemplo local mediante clique; sem coleta ou preenchimento externo."
+}

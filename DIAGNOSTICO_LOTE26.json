@@ -1,0 +1,1 @@
+{"native": {"status": "real_local", "mode": "metadata_only"}, "tools": {"ollama": false, "flutter": false, "dart": false, "adb": false, "gradle": false, "gh": false, "chromium": true}}

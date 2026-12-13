@@ -1,0 +1,100 @@
+name: Experimental native builds
+on: [workflow_dispatch]
+env:
+  PYTHONUTF8: "1"
+permissions:
+  contents: read
+concurrency:
+  group: native-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Validate source package
+        run: python distribution/preflight.py
+      - name: Locate Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if ($iscc) { "INNO_ISCC=$($iscc.Source)" >> $env:GITHUB_ENV }
+      - name: Build desktop and installer
+        shell: cmd
+        run: distribution\BUILD_INSTALLER.cmd
+      - name: Regression
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe -m playwright install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .venv\Scripts\python.exe -m unittest discover -s tests -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: GUI integration smoke
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "."
+          .venv\Scripts\python.exe distribution/SMOKE_GUI.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install and smoke test
+        shell: pwsh
+        run: distribution/SMOKE_INSTALL.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-experimental
+          path: |
+            dist/AutoFormAI/**
+            distribution/Output/*.exe
+            distribution/Output/artifacts.json
+          if-no-files-found: error
+          retention-days: 7
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - name: Validate source package
+        run: python distribution/preflight.py
+      - name: Prepare SDK and native overlay
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          python distribution/prepare_android.py
+      - name: Analyze and build
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+          flutter build apk --debug
+      - name: Verify APK
+        run: |
+          python distribution/verify_artifacts.py mobile/build/app/outputs/flutter-apk/app-debug.apk --output mobile/artifacts.json
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose mobile/build/app/outputs/flutter-apk/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-experimental
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+            mobile/artifacts.json
+            mobile/pubspec.lock
+          if-no-files-found: error
+          retention-days: 7

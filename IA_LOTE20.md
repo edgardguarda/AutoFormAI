@@ -1,0 +1,16 @@
+# AutoForm AI — Lote 20 (1.20.0 Alpha)
+
+## Uso
+Abra o cofre fictício, importe documentos em Documentos e abra IA avançada. Operações: `documentos` pesquisa o texto extraído localmente; `ATS` compara termos da vaga com evidências profissionais confirmadas; `redacao` prepara currículo, carta, mensagem ou resumo; `campo` sugere significado de perguntas. Escolha clássico ou compacto na exportação PDF/DOCX. TXT não tem formatação. Revise antes de salvar/exportar; arquivos exportados não são criptografados. O limite de caracteres preserva linhas completas e pode rejeitar limites insuficientes.
+
+## Implementação e privacidade
+- DocumentIndex indexa até 100 documentos, 200.000 caracteres por documento, 5.000 trechos de até 600 caracteres; retorna ID, linha, deslocamento e pontuação. Linhas são do texto extraído, não números de página. Não aprova fatos. RAG extrativo local, sem resposta generativa livre.
+- A API Python permite reclassificar até 30 candidatos por embeddings do provedor mediante consentimento explícito (`DocumentIndex.search(query, provider=..., consent=True)`). Essa operação envia a consulta e os trechos selecionados ao provedor, inclusive dados pessoais caso presentes. Não está disponível pela GUI; nenhum envio documental automático. O pré-filtro lexical pode perder sinônimos. Cache de até 64 vetores em memória por índice/provedor, sem persistência. Não é um banco vetorial completo.
+- Redação assistida envia apenas IDs opacos e pontuações lexicais, não valores de perfil nem descrição da vaga. Resposta restrita a IDs válidos e únicos, auditoria por identidade textual e referências. Não é redação livre nem auditoria independente da verdade; fatos originalmente incorretos ainda podem ser usados. O classificador de campos envia a pergunta e rótulos, mediante consentimento; não informe dados pessoais.
+- OCR com ampliação limitada de imagens pequenas, contraste, escala de cinza e fluxo em memória. Extração por rótulos adicionais mantém propostas pendentes e origem por linha. Não há novo modelo OCR neural nem validação em documentos reais.
+- Operações da aba IA em executor de uma thread; snapshot do perfil, descarte de resultado se perfil mudou, saída somente leitura. Bloquear cofre destrói a aba e impede publicação do resultado; uma requisição já em execução pode continuar até terminar. Não é apagamento seguro de memória. Cópia inicial do perfil ocorre na thread da interface. Cache de escolhas anterior continua em memória por instância do Engine.
+- Modelos clássico e compacto, uma coluna, texto selecionável. Indicador ATS é sobreposição lexical, não avaliação por sistema de recrutamento real.
+- JSON de respostas de IA usa parser estrito. Navegação automatizada externa continua bloqueada.
+
+## Testes e pendências
+191 testes Python aprovados em Linux (12 novos), incluindo OCR sintético real, exportação PDF/DOCX, proveniência documental, consentimento, cache, privacidade, limites e fallback. Smoke Tkinter de 17 abas aprovado; não testa todas as operações assíncronas. Provedores simulados; Ollama não instalado e nenhuma API real consultada. Não há benchmark de desempenho, homologação Windows/Android, auditoria independente, nem garantia ATS. Continue com dados fictícios.
