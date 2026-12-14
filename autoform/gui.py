@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 from pathlib import Path
 import json
+from copy import deepcopy
 from .profile import Profile, CATALOG, RECORDS
 from .core import suggest
 from .desktop import data_dir, summary
@@ -11,14 +12,30 @@ from . import __version__
 class App:
     def __init__(self,root):
         self.root=root; self.profile=None; self.password=None; self.path=None; self.dirty=False; self.session_windows={}
-        root.title(f'AutoForm AI | {__version__} • experimental'); root.geometry('1100x720'); root.minsize(760,520)
+        root.title(f'AutoForm AI | {__version__} • experimental'); root.geometry('1200x800'); root.minsize(900,600)
         style=ttk.Style(root)
         if 'clam' in style.theme_names(): style.theme_use('clam')
-        style.configure('TButton',padding=(8,5)); style.configure('Treeview',rowheight=26)
+        root.configure(background='#f1f5f9')
+        root.option_add('*Font', 'Segoe UI 10')
+        style.configure('.', font=('Segoe UI',10), background='#f1f5f9', foreground='#172b45')
+        style.configure('TButton',padding=(12,8),background='#e2e8f0',borderwidth=0)
+        style.map('TButton',background=[('active','#cbd5e1')])
+        style.configure('Primary.TButton',background='#1759b5',foreground='white')
+        style.map('Primary.TButton',background=[('active','#12458c')],foreground=[('disabled','#cbd5e1')])
+        style.configure('Treeview',rowheight=32,background='white',fieldbackground='white')
+        style.configure('Treeview.Heading',font=('Segoe UI',10,'bold'),padding=6)
+        style.configure('TEntry',padding=6,fieldbackground='white')
+        style.configure('Card.TFrame',background='white')
+        style.configure('Card.TLabel',background='white')
+        style.configure('Title.TLabel',font=('Segoe UI',22,'bold'))
+        style.configure('Muted.TLabel',foreground='#475569')
+        style.layout('Workspace.TNotebook.Tab',[])
+        style.configure('Workspace.TNotebook',borderwidth=0,tabmargins=0)
         root.bind('<Control-s>',lambda e:self.save()); root.bind('<Control-l>',lambda e:self.lock()); root.bind('<Control-o>',lambda e:self.open()); root.bind('<F1>',lambda e:self.diagnostics())
         root.protocol('WM_DELETE_WINDOW',self.close)
         top=ttk.Frame(root,padding=12); top.pack(fill='x')
-        ttk.Label(top,text='AutoForm AI',font=('Arial',22,'bold')).pack(side='left')
+        ttk.Label(top,text='AutoForm AI',style='Title.TLabel').pack(side='left')
+        ttk.Label(top,text='  |  Espaço de trabalho',style='Muted.TLabel').pack(side='left')
         for text,fn in [('Novo cofre',self.new),('Abrir cofre',self.open),('Salvar',self.save),('Bloquear',self.lock),('Diagnóstico',self.diagnostics)]: ttk.Button(top,text=text,command=fn).pack(side='right',padx=3)
         self.status=tk.StringVar(value='Abra ou crie um cofre. Use apenas dados fictícios nesta versão experimental.')
         ttk.Label(root,textvariable=self.status,padding=8).pack(fill='x',side='bottom')
@@ -56,7 +73,7 @@ class App:
             return
         nav=ttk.Frame(self.body); nav.pack(side='left',fill='y',padx=(0,10))
         ttk.Label(nav,text='Módulos',font=('Arial',12,'bold')).pack(anchor='w')
-        tabs=ttk.Notebook(self.body); tabs.pack(fill='both',expand=True)
+        tabs=ttk.Notebook(self.body,style='Workspace.TNotebook'); tabs.pack(fill='both',expand=True)
         home=ttk.Frame(tabs,padding=16); tabs.add(home,text='Início'); self.dashboard(home)
         for group,items in CATALOG.items():
             frame=ttk.Frame(tabs,padding=10); tabs.add(frame,text=group); self.fact_tab(frame,items)
@@ -84,9 +101,21 @@ class App:
         self.root.bind('<Control-l>',lambda e:self.lock())
         frame=ttk.Frame(tabs,padding=12); tabs.add(frame,text='Histórico')
         self.history=tk.Listbox(frame); self.history.pack(fill='both',expand=True); self.refresh_history()
-        menu=ttk.Combobox(nav,state='readonly',width=24,values=[tabs.tab(t,'text') for t in tabs.tabs()]); menu.pack(pady=8); menu.current(0)
-        menu.bind('<<ComboboxSelected>>',lambda e:tabs.select(menu.current()))
-        tabs.bind('<<NotebookTabChanged>>',lambda e:menu.current(tabs.index(tabs.select())))
+        names=[tabs.tab(t,'text') for t in tabs.tabs()]
+        menu=ttk.Combobox(nav,state='readonly',width=24,values=names); menu.current(0)
+        navigation=tk.Listbox(nav,width=25,height=len(names),font=('Segoe UI',10),background='#172b45',foreground='#e2e8f0',selectbackground='#2563eb',selectforeground='white',borderwidth=0,highlightthickness=0,exportselection=False,activestyle='none')
+        navigation.pack(fill='both',expand=True,pady=(8,12))
+        for name in names:navigation.insert('end','  '+name)
+        navigation.selection_set(0)
+        def select_page(event=None):
+            selected=navigation.curselection()
+            if selected:tabs.select(selected[0])
+        def sync_page(event=None):
+            index=tabs.index(tabs.select()); menu.current(index)
+            navigation.selection_clear(0,'end'); navigation.selection_set(index); navigation.see(index)
+        navigation.bind('<<ListboxSelect>>',select_page)
+        tabs.bind('<<NotebookTabChanged>>',sync_page)
+        self.navigation=navigation
         for label,fn in [('Backup versionado',self.backup),('Verificar backups',self.verify_backups),('Recuperar backup',self.restore),('Revogar pareamento',self.revoke_mobile),('Diagnóstico (F1)',self.diagnostics)]: ttk.Button(nav,text=label,command=fn).pack(fill='x',pady=3)
         self.nav=menu
     def refresh_history(self):
@@ -99,16 +128,27 @@ class App:
     def dashboard_summary(self):
         d=summary(self.profile); return f"Campos confirmados: {d['confirmed']} / {d['catalog']} | Registros profissionais: {d['records']}"
     def dashboard(self,frame):
-        ttk.Label(frame,text='Central de trabalho',font=('Arial',20,'bold')).pack(anchor='w',pady=8)
+        ttk.Label(frame,text='Central de trabalho',style='Title.TLabel').pack(anchor='w',pady=(0,6))
+        ttk.Label(frame,text='Complete seu perfil, organize documentos e prepare candidaturas.',style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(0,16))
         self.dashboard_text=tk.StringVar(value=self.dashboard_summary())
         self.reminder_text=tk.StringVar(value='Lembretes: atualização a cada minuto')
-        ttk.Label(frame,textvariable=self.reminder_text).pack(anchor='w')
-        ttk.Label(frame,textvariable=self.dashboard_text).pack(anchor='w',pady=8)
-        ttk.Label(frame,text='Navegação externa desativada. Use somente dados fictícios.',wraplength=500).pack(anchor='w',pady=8)
-        from .quality_gui import quality_window
-        ttk.Button(frame,text='Revisão de qualidade e requisitos',command=lambda:quality_window(self)).pack(fill='x',pady=4)
-        for name in ('Documentos','Carreira IA','Empregos','Produtividade','Web'):
-            ttk.Button(frame,text=name,command=lambda n=name:self.goto(n)).pack(fill='x',pady=4)
+        stats=ttk.Frame(frame,style='Card.TFrame',padding=18); stats.pack(fill='x',pady=(0,16))
+        ttk.Label(stats,text='Seu perfil',style='Card.TLabel',font=('Segoe UI',14,'bold')).pack(anchor='w')
+        ttk.Label(stats,textvariable=self.dashboard_text,style='Card.TLabel').pack(anchor='w',pady=8)
+        ttk.Label(stats,textvariable=self.reminder_text,style='Card.TLabel').pack(anchor='w')
+        ttk.Button(stats,text='Completar meu perfil',style='Primary.TButton',command=lambda:self.goto('Identificação')).pack(anchor='w',pady=(12,0))
+        cards=ttk.Frame(frame); cards.pack(fill='x')
+        for i,(name,desc) in enumerate([('Documentos','Organize arquivos e extraia informações'),('Carreira IA','Prepare currículo e textos profissionais'),('Empregos','Revise oportunidades compatíveis'),('Produtividade','Organize tarefas e compromissos'),('Web','Simule e revise preenchimentos'),('Revisão de qualidade','Confira requisitos e pendências')]):
+            card=ttk.Frame(cards,style='Card.TFrame',padding=14);card.grid(row=i//2,column=i%2,sticky='nsew',padx=5,pady=5)
+            ttk.Label(card,text=name,style='Card.TLabel',font=('Segoe UI',12,'bold')).pack(anchor='w')
+            ttk.Label(card,text=desc,style='Card.TLabel',wraplength=250).pack(anchor='w',pady=(5,10))
+            if name=='Revisão de qualidade':
+                from .quality_gui import quality_window
+                action=lambda:quality_window(self)
+            else:action=lambda n=name:self.goto(n)
+            ttk.Button(card,text='Abrir',command=action).pack(anchor='w')
+        cards.columnconfigure(0,weight=1);cards.columnconfigure(1,weight=1)
+        ttk.Label(frame,text='Modo experimental • Navegação externa desativada • Use somente dados fictícios.',style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=16)
     def goto(self,name):
         for t in self.tabs.tabs():
             if self.tabs.tab(t,'text')==name: self.tabs.select(t); return
@@ -169,21 +209,62 @@ class App:
             messagebox.showinfo('Pareamento','Revogação registrada. Salve o cofre para persistir a alteração.')
         except Exception:messagebox.showerror('Pareamento','Ticket inválido ou revogação não concluída.')
     def fact_tab(self,frame,items):
-        tree=ttk.Treeview(frame,columns=('value','source','confirmed'),show='tree headings',selectmode='browse'); tree.heading('#0',text='Campo'); tree.column('#0',width=180)
-        for k,t in [('value','Valor'),('source','Origem'),('confirmed','Confirmado')]: tree.heading(k,text=t); tree.column(k,width=150)
-        tree.pack(fill='both',expand=True)
+        group=next((name for name,fields in CATALOG.items() if fields==items),'Meu perfil')
+        ttk.Label(frame,text=group,style='Title.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Preencha os campos que desejar. Revise e confirme em conjunto antes de salvar.',wraplength=650,style='Muted.TLabel').pack(anchor='w',pady=(4,12))
+        footer=ttk.Frame(frame);footer.pack(side='bottom',fill='x',pady=(10,0))
+        confirm=tk.BooleanVar(value=False)
+        ttk.Checkbutton(footer,text='Confirmo os dados novos ou alterados deste formulário',variable=confirm).pack(anchor='w',pady=(0,8))
+        area=ttk.Frame(frame);area.pack(fill='both',expand=True)
+        canvas=tk.Canvas(area,background='#f1f5f9',highlightthickness=0)
+        scrollbar=ttk.Scrollbar(area,orient='vertical',command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set);scrollbar.pack(side='right',fill='y');canvas.pack(side='left',fill='both',expand=True)
+        form=ttk.Frame(canvas,padding=8);wid=canvas.create_window((0,0),window=form,anchor='nw')
+        form.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
+        canvas.bind('<Configure>',lambda e:canvas.itemconfigure(wid,width=e.width))
+        variables={};states={};baseline={}
+        form.columnconfigure(0,weight=1)
+        for i,(key,label) in enumerate(items):
+            box=ttk.Frame(form,style='Card.TFrame',padding=12);box.grid(row=i,column=0,sticky='ew',pady=4)
+            ttk.Label(box,text=label,style='Card.TLabel',font=('Segoe UI',10,'bold')).pack(anchor='w')
+            var=tk.StringVar();variables[key]=var
+            ttk.Entry(box,textvariable=var).pack(fill='x',pady=5)
+            state=tk.StringVar();states[key]=state
+            ttk.Label(box,textvariable=state,style='Card.TLabel').pack(anchor='w')
         def refresh():
-            tree.delete(*tree.get_children())
+            baseline.clear()
+            for key,_ in items:
+                f=deepcopy(self.profile.data['facts'].get(key,{}));baseline[key]=f
+                variables[key].set(f.get('value',''))
+                states[key].set(('Confirmado' if f.get('confirmed') else 'Pendente de confirmação')+' • '+f.get('source','') if f else 'Não preenchido')
+            confirm.set(False)
+        def apply():
+            changes=[]
             for key,label in items:
-                f=self.profile.data['facts'].get(key,{}); tree.insert('','end',iid=key,text=label,values=(f.get('value',''),f.get('source',''),'Sim' if f.get('confirmed') else 'Não'))
-        def edit():
-            if not tree.selection(): return
-            key=tree.selection()[0]; f=self.profile.data['facts'].get(key,{})
-            self.dialog(dict(items)[key],['Valor','Origem'],[f.get('value',''),f.get('source','Cadastro manual')],f.get('confirmed',False),lambda vals,ok: self.profile.set_fact(key,vals[0],vals[1],ok),refresh)
-        def delete():
-            if tree.selection() and messagebox.askyesno('Excluir','Remover campo? O histórico será preservado.'):
-                self.profile.delete_fact(tree.selection()[0]); refresh(); self.changed()
-        ttk.Button(frame,text='Editar campo',command=edit).pack(side='left',pady=8); ttk.Button(frame,text='Remover',command=delete).pack(side='left',padx=5); tree.bind('<Double-1>',lambda e:edit()); refresh()
+                old=baseline[key];value=variables[key].get().strip()
+                if value!=old.get('value','') or (confirm.get() and value and not old.get('confirmed')):
+                    if self.profile.data['facts'].get(key,{})!=old:
+                        messagebox.showerror('Perfil atualizado','Este campo foi alterado em outro módulo. Recarregue o formulário antes de continuar.',parent=self.root);return
+                    changes.append((key,label,value,old))
+            if not changes:
+                self.status.set('Nenhuma alteração neste formulário.');return
+            removed=[label for key,label,value,old in changes if not value and old]
+            if removed and not messagebox.askyesno('Remover dados','Remover os campos esvaziados: '+', '.join(removed)+'?',parent=self.root):return
+            try:
+                staged=Profile(deepcopy(self.profile.data))
+                for key,label,value,old in changes:
+                    if not value:staged.delete_fact(key)
+                    else:
+                        source=old.get('source','Cadastro manual') if value==old.get('value') else 'Cadastro manual'
+                        staged.set_fact(key,value,source,confirm.get())
+                self.profile.data['facts'].clear();self.profile.data['facts'].update(staged.data['facts'])
+                self.profile.data['history'][:]=staged.data['history']
+            except (ValueError,TypeError) as exc:
+                messagebox.showerror('Revise os dados',str(exc),parent=self.root);return
+            self.changed();refresh();self.status.set('Formulário aplicado. Clique em Salvar cofre para persistir.')
+        ttk.Button(footer,text='Aplicar formulário',style='Primary.TButton',command=apply).pack(side='left')
+        ttk.Button(footer,text='Recarregar / descartar edição',command=lambda:refresh() if messagebox.askyesno('Recarregar','Descartar edições ainda não aplicadas?',parent=self.root) else None).pack(side='left',padx=8)
+        refresh()
     def record_tab(self,frame,kind):
         cols=RECORDS[kind][:4]; tree=ttk.Treeview(frame,columns=cols,show='headings',selectmode='browse')
         for c in cols: tree.heading(c,text=c); tree.column(c,width=130)
@@ -211,7 +292,11 @@ class App:
             try: commit([e.get('1.0','end-1c') for e in entries],checked.get())
             except Exception as e: messagebox.showerror('Dados inválidos',str(e),parent=win); return
             refresh(); self.changed(); win.destroy()
-        ttk.Button(win,text='Aplicar',command=apply).grid(row=len(labels)+1,columnspan=2,pady=10)
+        actions=ttk.Frame(win,padding=8);actions.grid(row=len(labels)+1,columnspan=2,sticky='e')
+        ttk.Button(actions,text='Cancelar',command=win.destroy).pack(side='left',padx=5)
+        ttk.Button(actions,text='Aplicar',style='Primary.TButton',command=apply).pack(side='left')
+        win.bind('<Escape>',lambda e:win.destroy())
+        if entries:entries[0].focus_set()
     def simulator(self,frame):
         fields={}
         for name in ['Pergunta do site','Contexto','Limite de caracteres']:
