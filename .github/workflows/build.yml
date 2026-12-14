@@ -75,6 +75,8 @@ jobs:
         run: python distribution/preflight.py
       - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Prepare SDK and native overlay
         run: |
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
