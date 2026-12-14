@@ -11,7 +11,7 @@ from . import __version__
 
 class App:
     def __init__(self,root):
-        self.root=root; self.profile=None; self.password=None; self.path=None; self.dirty=False; self.session_windows={}
+        self.root=root; self.profile=None; self.password=None; self.path=None; self.dirty=False; self.session_windows={}; self.form_drafts=[]
         root.title(f'AutoForm AI | {__version__} • experimental'); root.geometry('1200x800'); root.minsize(900,600)
         style=ttk.Style(root)
         if 'clam' in style.theme_names(): style.theme_use('clam')
@@ -36,7 +36,7 @@ class App:
         top=ttk.Frame(root,padding=12); top.pack(fill='x')
         ttk.Label(top,text='AutoForm AI',style='Title.TLabel').pack(side='left')
         ttk.Label(top,text='  |  Espaço de trabalho',style='Muted.TLabel').pack(side='left')
-        for text,fn in [('Novo cofre',self.new),('Abrir cofre',self.open),('Salvar',self.save),('Bloquear',self.lock),('Diagnóstico',self.diagnostics)]: ttk.Button(top,text=text,command=fn).pack(side='right',padx=3)
+        for text,fn in [('Novo cofre',self.new),('Abrir cofre',self.open),('Salvar cofre',self.save),('Bloquear',self.lock),('Diagnóstico',self.diagnostics)]: ttk.Button(top,text=text,command=fn).pack(side='right',padx=3)
         self.status=tk.StringVar(value='Abra ou crie um cofre. Use apenas dados fictícios nesta versão experimental.')
         ttk.Label(root,textvariable=self.status,padding=8).pack(fill='x',side='bottom')
         self.body=ttk.Frame(root,padding=12); self.body.pack(fill='both',expand=True)
@@ -64,6 +64,7 @@ class App:
                 except tk.TclError:pass
         self.session_windows.clear()
     def render(self):
+        self.form_drafts=[]
         for w in self.body.winfo_children(): w.destroy()
         if not self.profile:
             ttk.Label(self.body,text='Seu perfil universal',font=('Arial',18)).pack(pady=30)
@@ -264,6 +265,7 @@ class App:
             self.changed();refresh();self.status.set('Formulário aplicado. Clique em Salvar cofre para persistir.')
         ttk.Button(footer,text='Aplicar formulário',style='Primary.TButton',command=apply).pack(side='left')
         ttk.Button(footer,text='Recarregar / descartar edição',command=lambda:refresh() if messagebox.askyesno('Recarregar','Descartar edições ainda não aplicadas?',parent=self.root) else None).pack(side='left',padx=8)
+        self.form_drafts.append(lambda: any(variables[key].get().strip()!=baseline[key].get('value','') for key,_ in items) or (confirm.get() and any(variables[key].get().strip() and not baseline[key].get('confirmed') for key,_ in items)))
         refresh()
     def record_tab(self,frame,kind):
         cols=RECORDS[kind][:4]; tree=ttk.Treeview(frame,columns=cols,show='headings',selectmode='browse')
@@ -311,6 +313,8 @@ class App:
             except ValueError as e: messagebox.showerror('Erro',str(e))
         ttk.Button(frame,text='Interpretar campo',command=run).pack()
     def can_leave(self):
+        if any(check() for check in self.form_drafts):
+            messagebox.showwarning('Formulários pendentes','Aplique ou descarte as edições nos formulários antes de sair.',parent=self.root);return False
         if not self.dirty:return True
         choice=messagebox.askyesnocancel('Alterações pendentes','Salvar antes de sair?')
         return False if choice is None else self.save() if choice else True
@@ -343,6 +347,8 @@ class App:
         self.profile,self.path,self.password,self.dirty=profile,p,password,False; self.render(); self.status.set('Cofre aberto.')
     def save(self):
         if not self.profile:return False
+        if any(check() for check in self.form_drafts):
+            messagebox.showwarning('Formulários pendentes','Aplique os formulários editados antes de salvar o cofre.',parent=self.root);return False
         try:self.profile.save(self.path,self.password)
         except Exception as e:messagebox.showerror('Erro',str(e));return False
         self.dirty=False;self.status.set('Cofre salvo.');return True
